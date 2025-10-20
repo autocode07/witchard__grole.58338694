@@ -65,15 +65,6 @@ class Request:
         self.data = b''
         await self._buffer_body(reader)
 
-    async def _readline(self, reader):
-        """
-        Readline helper
-        """
-        ret = await reader.readline()
-        if len(ret) == 0 and reader.at_eof():
-            raise EOFError()
-        return ret
-
     async def _buffer_body(self, reader):
         """
         Buffers the body of the request
