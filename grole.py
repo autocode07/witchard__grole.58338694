@@ -255,31 +255,66 @@ def serve_static(app, base_url, base_path, index=False):
         """
         Static files
         """
+        # Get the requested path from the regex match
+        requested_path = req.match.group(1) if req.match.group(1) else ''
+    
+        # Construct the full file path
+        full_path = pathlib.Path(base_path) / requested_path
+    
+        # Resolve the path to handle .. and . components, and check it's still under base_path
         try:
-            base = pathlib.Path(base_path).resolve()
-            path = (base / req.match.group(1)).resolve()
-        except FileNotFoundError:
-            return Response(None, 404, 'Not Found')
-
-
-        # Don't let bad paths through
-        if base == path or base in path.parents:
-            if path.is_file():
-                return ResponseFile(str(path))
-            if index and path.is_dir():
-                if base == path:
-                    ret = ''
-                else:
-                    ret = '<a href="../">../</a><br/>\r\n'
-                for item in path.iterdir():
-                    name = item.parts[-1]
-                    if item.is_dir():
-                        name += '/'
-                    ret += '<a href="{}">{}</a><br/>\r\n'.format(urllib.parse.quote(name), html.escape(name))
-                ret = ResponseString(ret, 'text/html')
-                return ret
-
-        return Response(None, 404, 'Not Found')
+            resolved_path = full_path.resolve()
+            base_resolved = pathlib.Path(base_path).resolve()
+        
+            # Security check: ensure the resolved path is under the base path
+            if not str(resolved_path).startswith(str(base_resolved)):
+                return Response(code=403, reason='Forbidden')
+            
+        except (OSError, ValueError):
+            return Response(code=404, reason='Not Found')
+    
+        # Check if the path exists
+        if not resolved_path.exists():
+            return Response(code=404, reason='Not Found')
+    
+        # If it's a file, serve it
+        if resolved_path.is_file():
+            return ResponseFile(str(resolved_path))
+    
+        # If it's a directory
+        elif resolved_path.is_dir():
+            if index:
+                # Generate directory listing
+                listing = []
+                listing.append('<html><head><title>Directory listing for {}</title></head>'.format(html.escape(requested_path)))
+                listing.append('<body><h1>Directory listing for {}</h1>'.format(html.escape(requested_path)))
+                listing.append('<ul>')
+            
+                # Add parent directory link if not at root
+                if requested_path:
+                    parent_path = str(pathlib.Path(requested_path).parent)
+                    if parent_path == '.':
+                        parent_path = ''
+                    listing.append('<li><a href="{}">..</a></li>'.format(html.escape(base_url + '/' + parent_path)))
+            
+                # List directory contents
+                try:
+                    for item in sorted(resolved_path.iterdir()):
+                        item_name = item.name
+                        if item.is_dir():
+                            item_name += '/'
+                        item_url = base_url + '/' + (requested_path + '/' + item.name if requested_path else item.name)
+                        listing.append('<li><a href="{}">{}</a></li>'.format(html.escape(item_url), html.escape(item_name)))
+                except PermissionError:
+                    return Response(code=403, reason='Forbidden')
+                
+                listing.append('</ul></body></html>')
+                return Response('\n'.join(listing), headers={'Content-Type': 'text/html'})
+            else:
+                return Response(code=403, reason='Forbidden')
+    
+        # Should not reach here, but just in case
+        return Response(code=404, reason='Not Found')
 
 def serve_doc(app, url):
     """
