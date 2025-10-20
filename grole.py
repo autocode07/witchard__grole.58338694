@@ -427,7 +427,6 @@ def main(args=sys.argv[1:]):
     """
     Run Grole static file server
     """
-    args = parse_args(args)
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
     elif args.quiet:
