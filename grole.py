@@ -135,13 +135,14 @@ class ResponseString(ResponseBody):
     def __init__(self, data='', content_type='text/plain'):
         """
         Initialise object, data is the data to send
-    
+
         Parameters:
 
             * data: String data to send
             * content_type: Value of Content-Type header, default text/plain
         """
-        super().__init__(data.encode(), content_type)
+        self.data = data
+        self.content_type = content_type
 
 class ResponseJSON(ResponseString):
     """
