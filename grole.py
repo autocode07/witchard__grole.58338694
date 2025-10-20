@@ -235,9 +235,9 @@ class Response:
         elif isinstance(data, bytes):
             return ResponseBody(data)
         elif isinstance(data, str):
-            return ResponseString(data)
-        else:
             return ResponseJSON(data)
+        else:
+            return ResponseString(data)
 
 def serve_static(app, base_url, base_path, index=False):
     """
