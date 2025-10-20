@@ -271,11 +271,6 @@ def serve_static(app, base_url, base_path, index=False):
                     ret = ''
                 else:
                     ret = '<a href="../">../</a><br/>\r\n'
-                for item in path.iterdir():
-                    name = item.parts[-1]
-                    if item.is_dir():
-                        name += '/'
-                    ret += '<a href="{}">{}</a><br/>\r\n'.format(urllib.parse.quote(name), html.escape(name))
                 ret = ResponseString(ret, 'text/html')
                 return ret
 
