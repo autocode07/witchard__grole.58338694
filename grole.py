@@ -263,7 +263,7 @@ def serve_static(app, base_url, base_path, index=False):
 
 
         # Don't let bad paths through
-        if base == path or base in path.parents:
+        if base in path.parents or base == path:
             if path.is_file():
                 return ResponseFile(str(path))
             if index and path.is_dir():
