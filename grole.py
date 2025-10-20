@@ -268,9 +268,9 @@ def serve_static(app, base_url, base_path, index=False):
                 return ResponseFile(str(path))
             if index and path.is_dir():
                 if base == path:
-                    ret = ''
-                else:
                     ret = '<a href="../">../</a><br/>\r\n'
+                else:
+                    ret = ''
                 for item in path.iterdir():
                     name = item.parts[-1]
                     if item.is_dir():
