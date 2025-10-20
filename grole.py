@@ -37,6 +37,23 @@ class Request:
       * match:    The re.MatchObject from the successful path matching 
     """
 
+    def json(self):
+        """
+        Decodes json object from the body
+        """
+        return json.loads(self.body())
+
+    async def _buffer_body(self, reader):
+        """
+        Buffers the body of the request
+        """
+        remaining = int(self.headers.get('Content-Length', 0))
+        if remaining > 0:
+            try:
+                self.data = await reader.readexactly(remaining)
+            except asyncio.IncompleteReadError:
+                raise EOFError()
+
     async def _read(self, reader):
         """
         Parses HTTP request into member variables
@@ -74,28 +91,11 @@ class Request:
             raise EOFError()
         return ret
 
-    async def _buffer_body(self, reader):
-        """
-        Buffers the body of the request
-        """
-        remaining = int(self.headers.get('Content-Length', 0))
-        if remaining > 0:
-            try:
-                self.data = await reader.readexactly(remaining)
-            except asyncio.IncompleteReadError:
-                raise EOFError()
-
     def body(self):
         """
         Decodes body as string
         """
         return self.data.decode()
-
-    def json(self):
-        """
-        Decodes json object from the body
-        """
-        return json.loads(self.body())
 
 class ResponseBody:
     """
