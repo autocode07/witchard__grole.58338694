@@ -255,11 +255,6 @@ def serve_static(app, base_url, base_path, index=False):
         """
         Static files
         """
-        try:
-            base = pathlib.Path(base_path).resolve()
-            path = (base / req.match.group(1)).resolve()
-        except FileNotFoundError:
-            return Response(None, 404, 'Not Found')
 
 
         # Don't let bad paths through
