@@ -326,11 +326,23 @@ class Grole:
             """
             Decorator implementation
             """
-            if doc:
-                self.env['doc'].append({'url': path_regex, 'methods': ', '.join(methods), 'doc': func.__doc__})
+            # Compile the regex pattern
+            compiled_regex = re.compile(path_regex)
+    
+            # Register the handler for each method
             for method in methods:
-                self._handlers[method].append((re.compile(path_regex), func))
-            return func # Return the original function
+                self._handlers[method].append((compiled_regex, func))
+    
+            # Add documentation if requested
+            if doc:
+                doc_entry = {
+                    'url': path_regex,
+                    'methods': ', '.join(methods),
+                    'doc': ': ' + func.__doc__ if func.__doc__ else ''
+                }
+                self.env['doc'].append(doc_entry)
+    
+            return func  # Return the original function
         return register_func # Decorator
 
     async def _handle(self, reader, writer):
