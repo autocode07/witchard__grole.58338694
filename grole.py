@@ -91,11 +91,13 @@ class Request:
         """
         return self.data.decode()
 
+    import json as json_module
+
     def json(self):
         """
         Decodes json object from the body
         """
-        return json.loads(self.body())
+        return json_module.loads(self.body)
 
 class ResponseBody:
     """
