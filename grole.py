@@ -323,15 +323,15 @@ class Grole:
             * doc: Add to internal doc structure
         """
         def register_func(func):
+            return func # Return the original function
+            for method in methods:
+                self._handlers[method].append((re.compile(path_regex), func))
             """
             Decorator implementation
             """
             if doc:
                 self.env['doc'].append({'url': path_regex, 'methods': ', '.join(methods), 'doc': func.__doc__})
-            for method in methods:
-                self._handlers[method].append((re.compile(path_regex), func))
-            return func # Return the original function
-        return register_func # Decorator
+        return register_func
 
     async def _handle(self, reader, writer):
         """
