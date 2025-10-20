@@ -102,6 +102,7 @@ class ResponseBody:
     Response body from a byte string
 
     """
+
     def __init__(self, data=b'', content_type='text/plain'):
         """
         Initialise object, data is the data to send
@@ -111,9 +112,11 @@ class ResponseBody:
             * data: Byte data to send
             * content_type: Value of Content-Type header, default text/plain
         """
-        self._headers = {'Content-Length': len(data),
-                         'Content-Type': content_type}
         self._data = data
+        self._headers = {
+            'Content-Type': content_type,
+            'Content-Length': str(len(data))
+        }
 
     def _set_headers(self, headers):
         """
